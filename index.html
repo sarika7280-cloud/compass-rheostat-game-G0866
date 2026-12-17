@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compass Rheostat - Levels 1 and 2</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="game-shell level-selection" id="levelSelection">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">G0866 · CARTOGRAPHER TRAINING</p>
+      <h1>Compass <span>Rheostat</span></h1>
+    </div>
+    <div class="level-pill">SELECT A NAVIGATION ROUTE</div>
+  </header>
+
+  <div class="selection-panel">
+    <p class="eyebrow">CHART YOUR COURSE</p>
+    <h2>Choose a level</h2>
+    <p>Complete Calm Navigation to unlock the advanced declination storm.</p>
+    <div class="level-cards">
+      <article class="level-card">
+        <p class="eyebrow">LEVEL 1 · BEGINNER</p>
+        <h3>Calm Navigation</h3>
+        <p>Learn to manage one conveyor, cargo spacing and temperature.</p>
+        <button id="selectLevel1" type="button">Play Level 1</button>
+      </article>
+      <article class="level-card level-card-locked" id="level2Card">
+        <p class="eyebrow">LEVEL 2 · ADVANCED</p>
+        <h3>Declination Storm</h3>
+        <p id="level2LockMessage">Deliver all Level 1 cargo to unlock this route.</p>
+        <button id="selectLevel2" type="button" disabled>Level 2 Locked</button>
+      </article>
+    </div>
+  </div>
+</main>
+
+<main class="game-shell" id="level1Screen" hidden>
+
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">LEVEL 1 – CALM NAVIGATION</p>
+      <h1>Compass <span>Rheostat</span></h1>
+    </div>
+    <div class="level-nav">
+      <div class="level-pill">LEVEL 1 · BEGINNER</div>
+      <div class="level-pill" id="levelStatus" aria-live="polite">LEVEL 2 LOCKED</div>
+      <button class="secondary" id="backToSelection" type="button">Level Selection</button>
+    </div>
+  </header>
+
+  <section class="hud">
+    <div class="hud-card">
+      <small>SCORE</small>
+      <strong id="score">0</strong>
+    </div>
+    <div class="hud-card">
+      <small>CARGO DELIVERED</small>
+      <strong id="delivered">0 / 8</strong>
+    </div>
+    <div class="hud-card">
+      <small>REMAINING CARGO</small>
+      <strong id="remaining">8</strong>
+    </div>
+    <div class="hud-card">
+      <small>TEMPERATURE</small>
+      <strong id="temperature">24°C</strong>
+    </div>
+    <div class="hud-card">
+      <small>RESISTANCE</small>
+      <strong id="resistanceValue">50%</strong>
+    </div>
+    <div class="hud-card">
+      <small>CONVEYOR SPEED</small>
+      <strong id="speedReadout">50%</strong>
+    </div>
+  </section>
+
+  <section class="progress-panel" aria-label="Route progress">
+    <div class="progress-copy">
+      <span>CALM NAVIGATION ROUTE</span>
+      <span id="progressLabel">0 / 8 delivered</span>
+    </div>
+    <progress id="routeProgress" max="8" value="0" aria-label="Cargo delivery progress"></progress>
+  </section>
+
+  <section class="game-area">
+    <canvas id="gameCanvas" width="1000" height="540"></canvas>
+
+    <div class="warning-banner" id="spacingWarning" role="status" aria-live="polite" hidden>
+      Cargo is bunching up — reduce resistance to increase belt speed.
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="overlay-panel">
+        <p class="eyebrow">GUIDED STARTER STAGE</p>
+        <h2 id="overlayTitle">Calm Navigation</h2>
+        <p id="overlayText">
+          Deliver all 8 cargo boxes without collisions. Start near 50% resistance.
+        </p>
+        <button id="startBtn">Start Level 1</button>
+        <p class="unlock-status" id="unlockStatus" aria-live="polite">
+          Complete this route to unlock Level 2.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls">
+
+    <div class="control-copy">
+      <h2>Azimuth Rheostat</h2>
+      <p>Lower resistance to speed up the belt and spread out the cargo.</p>
+
+      <div class="readouts">
+        <span>Needle: <b id="needleValue">090°</b></span>
+        <span>Thermal phase: <b id="temperaturePhase">STABLE</b></span>
+      </div>
+
+      <input
+        id="resistance"
+        type="range"
+        min="0"
+        max="100"
+        value="50"
+        aria-label="Conveyor resistance"
+      >
+
+      <div class="range-labels">
+        <span>LOW (FAST)</span>
+        <span>HIGH (SLOW)</span>
+      </div>
+    </div>
+
+    <div class="compass-wrap">
+      <div class="compass">
+        <span class="north">N</span>
+        <span class="east">E</span>
+        <span class="south">S</span>
+        <span class="west">W</span>
+
+        <div class="needle" id="needle">
+          <i></i>
+          <b></b>
+        </div>
+
+        <div class="hub"></div>
+      </div>
+    </div>
+
+    <div class="button-column">
+      <button class="secondary" id="pauseBtn" disabled>
+        Pause
+      </button>
+
+      <button class="secondary" id="restartBtn">
+        Restart Level
+      </button>
+
+      <p class="hint">
+        Arrow keys: adjust resistance<br>
+        Space: Pause / Resume
+      </p>
+    </div>
+
+  </section>
+
+  <footer>
+    TIP: If cargo gets close, press ← or drag the rheostat left to increase belt speed.
+  </footer>
+
+</main>
+
+<main class="game-shell level2-shell" id="level2Screen" hidden>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">LEVEL 2 – DECLINATION STORM</p>
+      <h1>Compass <span>Rheostat</span></h1>
+    </div>
+    <div class="level-nav">
+      <div class="level-pill">LEVEL 2 · ADVANCED</div>
+      <button class="secondary" id="l2BackBtn" type="button">Level Selection</button>
+    </div>
+  </header>
+
+  <section class="hud l2-hud">
+    <div class="hud-card"><small>SCORE</small><strong id="l2Score">0</strong></div>
+    <div class="hud-card"><small>CARGO DELIVERED</small><strong id="l2Delivered">0 / 15</strong></div>
+    <div class="hud-card"><small>REMAINING CARGO</small><strong id="l2Remaining">15</strong></div>
+    <div class="hud-card"><small>TEMPERATURE</small><strong id="l2Temperature">22.0°C</strong></div>
+    <div class="hud-card"><small>THERMAL PHASE</small><strong id="l2Phase">STABLE</strong></div>
+    <div class="hud-card"><small>STORM STATUS</small><strong id="l2StormStatus">TRACKING</strong></div>
+  </section>
+
+  <section class="progress-panel" aria-label="Advanced route progress">
+    <div class="progress-copy">
+      <span>DECLINATION STORM ROUTE</span>
+      <span id="l2ProgressLabel">0 / 15 delivered</span>
+    </div>
+    <progress id="l2Progress" max="15" value="0" aria-label="Level 2 cargo delivery progress"></progress>
+  </section>
+
+  <section class="game-area level2-game-area">
+    <canvas id="l2Canvas" width="1000" height="590"></canvas>
+    <div class="warning-banner storm-banner" id="l2Warning" role="status" aria-live="polite" hidden>
+      Declination front approaching — tune the highlighted lane.
+    </div>
+    <div class="overlay" id="l2Overlay">
+      <div class="overlay-panel">
+        <p class="eyebrow">ADVANCED NAVIGATION TRIAL</p>
+        <h2 id="l2OverlayTitle">Declination Storm</h2>
+        <p id="l2OverlayText">
+          Guide 15 cargo boxes through three storm-shifted conveyor lanes. Tune each rheostat independently.
+        </p>
+        <button id="l2StartBtn" type="button">Start Level 2</button>
+        <p class="unlock-status">Select a lane with 1–3. Arrows adjust it; Space pauses.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="l2-control-grid" aria-label="Independent lane rheostats">
+    <article class="l2-control" data-lane="0">
+      <div class="l2-control-heading">
+        <div><small>LANE 1 · NORTH</small><h2>Azimuth Node A</h2></div>
+        <div class="l2-compass" aria-hidden="true"><i class="l2-needle" id="l2Needle0"></i><b></b></div>
+      </div>
+      <label for="l2Resistance0">Resistance <strong id="l2ResistanceValue0">35%</strong></label>
+      <input id="l2Resistance0" type="range" min="0" max="100" value="35" aria-label="Lane 1 resistance">
+      <div class="range-labels"><span>LOW · FAST</span><span>HIGH · SLOW</span></div>
+      <div class="l2-lane-readout"><span>Speed</span><strong id="l2Speed0">— px/s</strong></div>
+    </article>
+
+    <article class="l2-control" data-lane="1">
+      <div class="l2-control-heading">
+        <div><small>LANE 2 · MID</small><h2>Azimuth Node B</h2></div>
+        <div class="l2-compass" aria-hidden="true"><i class="l2-needle" id="l2Needle1"></i><b></b></div>
+      </div>
+      <label for="l2Resistance1">Resistance <strong id="l2ResistanceValue1">50%</strong></label>
+      <input id="l2Resistance1" type="range" min="0" max="100" value="50" aria-label="Lane 2 resistance">
+      <div class="range-labels"><span>LOW · FAST</span><span>HIGH · SLOW</span></div>
+      <div class="l2-lane-readout"><span>Speed</span><strong id="l2Speed1">— px/s</strong></div>
+    </article>
+
+    <article class="l2-control" data-lane="2">
+      <div class="l2-control-heading">
+        <div><small>LANE 3 · SOUTH</small><h2>Azimuth Node C</h2></div>
+        <div class="l2-compass" aria-hidden="true"><i class="l2-needle" id="l2Needle2"></i><b></b></div>
+      </div>
+      <label for="l2Resistance2">Resistance <strong id="l2ResistanceValue2">65%</strong></label>
+      <input id="l2Resistance2" type="range" min="0" max="100" value="65" aria-label="Lane 3 resistance">
+      <div class="range-labels"><span>LOW · FAST</span><span>HIGH · SLOW</span></div>
+      <div class="l2-lane-readout"><span>Speed</span><strong id="l2Speed2">— px/s</strong></div>
+    </article>
+  </section>
+
+  <section class="l2-actions">
+    <p id="l2ActiveLane">Active rheostat: Lane 1</p>
+    <div class="l2-action-buttons">
+      <button class="secondary" id="l2PauseBtn" type="button" disabled>Pause</button>
+      <button class="secondary" id="l2RestartBtn" type="button">Restart Level 2</button>
+    </div>
+    <p class="hint">Drag a lane slider or select 1–3, then use ← / →. Space pauses or resumes.</p>
+  </section>
+
+  <footer>
+    TIP: Read the storm-front warning, then tune the affected lane before cargo enters the cloud band.
+  </footer>
+</main>
+
+<script src="script.js"></script>
+<script src="level2.js"></script>
+</body>
+</html>
